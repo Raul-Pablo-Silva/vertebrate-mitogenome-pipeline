@@ -1,0 +1,21 @@
+# Python & environments
+__pycache__/
+*.py[cod]
+.venv/
+.ornitologia/
+
+# Downloaded genomic data & temporary files (keep folder structure via .gitkeep)
+data/genbank/*
+!data/genbank/.gitkeep
+data/sra/*
+!data/sra/.gitkeep
+data/references/*
+!data/references/.gitkeep
+data/d_loop_ref/*
+!data/d_loop_ref/.gitkeep
+data/trnF/*
+!data/trnF/.gitkeep
+
+# Generated pipeline results (keep folder via .gitkeep)
+results/*
+!results/.gitkeep
