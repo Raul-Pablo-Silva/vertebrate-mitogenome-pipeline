@@ -80,7 +80,7 @@ def enter_genbank(lines):
 def enter_sra(lines, for_specie):
     for line in lines:
             time.sleep(0.1)
-            genus = line["genus"].strip
+            genus = line["genus"].strip()
             print(f"Searching for {genus} reads in SRA...")
             term_sra = (
                 f'"{genus}"[Organism] '
