@@ -5,7 +5,7 @@ import argparse
 from Bio import SeqIO
 import xml.etree.ElementTree as ET
 import time
-
+import json
 parser = argparse.ArgumentParser(
     description="Reads a CSV file containing a list of genera and families and returns all mitogenome accessions in GenBank or whole-genome reads in SRA"
 )
@@ -28,8 +28,15 @@ parser.add_argument(
     type=str,
     default="manifest/sampling.csv"
 )
+parser.add_argument(
+    "--ncbi_key",
+    "-k",
+    type=str,
+    default=None
+)
 args = parser.parse_args()
-
+if args.ncbi_key:
+    Entrez.api_key = args.ncbi_key
 Entrez.email = args.email 
 def read_csv(manifest):
     with open(manifest, encoding="utf-8", newline="") as csvfile:
@@ -43,7 +50,7 @@ def enter_genbank(lines):
 }
     no_ids = []
     for line in lines:
-        time.sleep(0.1)
+        time.sleep(0.25)
         genus = line["genus"].strip()
         print(f"Searching for {genus} in GenBank...")
         term_gb = (
@@ -52,7 +59,7 @@ def enter_genbank(lines):
             'AND "Complete genome"[Title] '
             'AND 14000:25000[SLEN]'
         )
-        handle = Entrez.esearch(db="nuccore", term=term_gb, retmax=20)
+        handle = Entrez.esearch(db="nuccore", term=term_gb, retmax=100)
         results = Entrez.read(handle)
         ids = results["IdList"]
         if not ids:
@@ -60,10 +67,14 @@ def enter_genbank(lines):
             print(f"{genus} mitogenome not found in GenBank")
             continue
         else:
-            handle2 = Entrez.efetch(db="nuccore", id=ids, rettype="gb", retmode="text")
-            for record in SeqIO.parse(handle2, "genbank"):
-                accession = record.id
-                specie = record.annotations.get("organism")
+            handle2 = Entrez.esummary(db="nuccore", id=",".join(ids), retmode="json")
+            data = json.load(handle2)
+            handle2.close()
+
+            for uid in ids:
+                doc = data["result"][uid]
+                accession = doc["accessionversion"]
+                specie = doc["organism"]
                 if specie in for_specie:
                     continue
                 entry = {
@@ -79,7 +90,7 @@ def enter_genbank(lines):
 
 def enter_sra(lines, for_specie):
     for line in lines:
-            time.sleep(0.1)
+            time.sleep(0.25)
             genus = line["genus"].strip()
             print(f"Searching for {genus} reads in SRA...")
             term_sra = (
@@ -88,7 +99,7 @@ def enter_sra(lines, for_specie):
                 'AND "ILLUMINA" [Platform] '
                 'AND "PAIRED"[Layout] '
             )
-            handle = Entrez.esearch(db="sra", term=term_sra)
+            handle = Entrez.esearch(db="sra", term=term_sra, retmax=100)
             results = Entrez.read(handle)
             ids = results["IdList"]
             if not ids:
