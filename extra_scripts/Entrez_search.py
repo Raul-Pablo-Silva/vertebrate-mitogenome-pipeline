@@ -43,7 +43,7 @@ def enter_genbank(lines):
 }
     no_ids = []
     for line in lines:
-        time.sleep(0.4)
+        time.sleep(0.1)
         genus = line["genus"].strip()
         print(f"Searching for {genus} in GenBank...")
         term_gb = (
@@ -79,9 +79,9 @@ def enter_genbank(lines):
 
 def enter_sra(lines, for_specie):
     for line in lines:
-            print(f"Searching for {genus} reads in SRA...")
-            time.sleep(0.4)
+            time.sleep(0.1)
             genus = line["genus"].strip
+            print(f"Searching for {genus} reads in SRA...")
             term_sra = (
                 f'"{genus}"[Organism] '
                 'AND "WGS"[Strategy] ' 
