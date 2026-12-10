@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import time
 
 parser = argparse.ArgumentParser(
-    description="Reads a csv file containing genus and family list and return ids of all mitogenome access in genbank or whole sequence in SRA"
+    description="Reads a CSV file containing a list of genera and families and returns all mitogenome accessions in GenBank or whole-genome reads in SRA"
 )
 
 parser.add_argument(
@@ -45,6 +45,7 @@ def enter_genbank(lines):
     for line in lines:
         time.sleep(0.4)
         genus = line["genus"].strip()
+        print(f"Searching for {genus} in GenBank...")
         term_gb = (
             f'{genus}[Organism] '
             'AND mitochondrion[Filter] '
@@ -56,6 +57,7 @@ def enter_genbank(lines):
         ids = results["IdList"]
         if not ids:
             no_ids.append(genus)
+            print(f"{genus} mitogenome not found in GenBank")
             continue
         else:
             handle2 = Entrez.efetch(db="nuccore", id=ids, rettype="gb", retmode="text")
@@ -72,12 +74,14 @@ def enter_genbank(lines):
                     "accession":accession
                 }
                 for_specie[specie] = entry
+                print(f"Found {genus} mitogenome in GenBank\n  accession: {accession}\n  species: {specie}")
     return for_specie, no_ids
 
 def enter_sra(lines, for_specie):
     for line in lines:
+            print(f"Searching for {genus} reads in SRA...")
             time.sleep(0.4)
-            genus = line["genus"]
+            genus = line["genus"].strip
             term_sra = (
                 f'"{genus}"[Organism] '
                 'AND "WGS"[Strategy] ' 
@@ -88,6 +92,7 @@ def enter_sra(lines, for_specie):
             results = Entrez.read(handle)
             ids = results["IdList"]
             if not ids:
+                print(f"{genus} not found in SRA")
                 continue
             handle2 = Entrez.efetch(db="sra", id=ids, retmode="xml")
             root = ET.fromstring(handle2.read())
@@ -108,6 +113,7 @@ def enter_sra(lines, for_specie):
                         "source":"sra",
                         "accession":srr
                     }
+                    print(f"Found {genus} whole-genome reads in SRA\n  accession: {srr}\n  species: {specie}")
                     for_specie[specie] = entry
     return for_specie
 
