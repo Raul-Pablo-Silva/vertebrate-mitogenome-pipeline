@@ -115,13 +115,16 @@ def save_csv(for_specie, out):
     collums = ["group", "genus", "species", "source", "accession"]
     with open(out, "w", newline="", encoding="utf-8") as csvfile:
         writer = csv.DictWriter(csvfile, fieldnames=collums)
+        writer.writeheader()
         writer.writerows(for_specie.values())
 
 def main():
     lines = read_csv(args.manifest)
     for_specie, no_id = enter_genbank(lines)
-    for_specie2 = enter_genbank(lines, for_specie)
+    for_specie2 = enter_sra(lines, for_specie)
     save_csv(for_specie2, args.output_folder)
+if __name__ == "__main__":
+    main()
 
 
 
